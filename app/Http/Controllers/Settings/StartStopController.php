@@ -16,6 +16,15 @@ class StartStopController extends Controller
 {
     private const array COMMON_APPS = [
         'com.apple.Terminal' => 'Terminal',
+        'com.apple.ScreenSharing' => 'Screen Sharing',
+        'com.apple.finder' => 'Finder',
+        'com.macromates.TextMate' => 'TextMate',
+        'com.electron.dockerdesktop' => 'Docker Desktop',
+        'com.electron.sdm' => 'SDM',
+        'com.electron.fellow' => 'Fellow',
+        'com.microsoft.teams2' => 'Microsoft Teams',
+        'com.google.Chrome.app.kjgfgldnnfoeklkmfkjfagphfepbbdan' => 'Google Meet',
+        'io.tailscale.ipn.macsys' => 'Tailscale',
         'com.googlecode.iterm2' => 'iTerm',
         'com.microsoft.VSCode' => 'Visual Studio Code',
         'com.google.Chrome' => 'Google Chrome',

@@ -16,6 +16,7 @@ use App\Settings\ProjectSettings;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
+use Inertia\Testing\AssertableInertia as Assert;
 use Native\Desktop\Events\PowerMonitor\ScreenLocked;
 use Native\Desktop\Events\PowerMonitor\ScreenUnlocked;
 use Native\Desktop\Facades\PowerMonitor;
@@ -182,6 +183,14 @@ it('turns time asleep without a lock event into a break', function (): void {
     tick(START_APP);
 
     expect(entries())->toBe(['work 10:00 10:00', 'break 10:00 10:45', 'work 10:45 running']);
+});
+
+it('offers every default app by name', function (): void {
+    $this->get(route('settings.start-stop.edit'))
+        ->assertInertia(fn (Assert $page): Assert => $page->where(
+            'apps',
+            fn ($apps): bool => collect(GeneralSettings::AUTOMATIC_TIMER_APPS)->keys()->diff(collect($apps)->pluck('identifier'))->isEmpty()
+        ));
 });
 
 it('saves the automatic timer settings', function (): void {

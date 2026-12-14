@@ -10,9 +10,16 @@ class GeneralSettings extends Settings
 {
     public const array AUTOMATIC_TIMER_APPS = [
         'com.apple.Terminal' => 'start',
-        'com.googlecode.iterm2' => 'start',
-        'com.microsoft.VSCode' => 'start',
+        'com.apple.ScreenSharing' => 'start',
+        'com.macromates.TextMate' => 'start',
+        'com.electron.dockerdesktop' => 'start',
+        'com.electron.sdm' => 'start',
+        'com.electron.fellow' => 'start',
+        'com.microsoft.teams2' => 'start',
+        'com.google.Chrome.app.kjgfgldnnfoeklkmfkjfagphfepbbdan' => 'start',
         'com.google.Chrome' => 'resume',
+        'com.apple.finder' => 'resume',
+        'io.tailscale.ipn.macsys' => 'resume',
     ];
 
     public string $id;

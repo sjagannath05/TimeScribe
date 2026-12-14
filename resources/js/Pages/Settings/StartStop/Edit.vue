@@ -29,6 +29,11 @@ const form = useForm({
     automaticTimerApps: { ...props.automaticTimerApps }
 })
 
+// Enabled apps first; the order stays fixed while the page is open
+const sortedApps = [...props.apps].sort(
+    (a, b) => Number(b.identifier in props.automaticTimerApps) - Number(a.identifier in props.automaticTimerApps)
+)
+
 const setAppMode = (identifier: string, mode: string) => {
     const apps = { ...form.automaticTimerApps }
     if (mode === 'off') {
@@ -131,7 +136,7 @@ watch(stopTimeResetCheck, () => {
                         <div
                             :key="app.identifier"
                             class="flex items-center justify-between gap-4"
-                            v-for="app in props.apps"
+                            v-for="app in sortedApps"
                         >
                             <bdi class="truncate text-sm">{{ app.name }}</bdi>
                             <Select
