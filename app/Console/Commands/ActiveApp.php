@@ -7,6 +7,8 @@ namespace App\Console\Commands;
 use App\Enums\AppCategoryEnum;
 use App\Models\ActivityHistory;
 use App\Services\LocaleService;
+use App\Services\TerminalFolderService;
+use App\Settings\GeneralSettings;
 use Illuminate\Console\Command;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Date;
@@ -138,6 +140,9 @@ class ActiveApp extends Command
             'name' => $appName,
             'category' => $bundleInfo['category'] ?: null,
             'icon' => $iconFile,
+            'detail' => resolve(GeneralSettings::class)->terminalFolderTracking
+                ? resolve(TerminalFolderService::class)->currentFolder($bundleInfo['identifier'])
+                : null,
         ];
 
         $this->updateActivity($appData);
@@ -163,7 +168,7 @@ class ActiveApp extends Command
     {
         $activity = ActivityHistory::active()->latest()->first();
 
-        if ($activity && $activity->app_identifier === $appData['identifier']) {
+        if ($activity && $activity->app_identifier === $appData['identifier'] && $activity->detail === ($appData['detail'] ?? null)) {
             $nextEndedAt = Date::now()->addSeconds(self::ACTIVITY_DURATION_SECONDS);
             $activity->update([
                 'duration' => (int) $activity->started_at->diffInSeconds($nextEndedAt),
@@ -193,6 +198,7 @@ class ActiveApp extends Command
             'app_identifier' => $appData['identifier'],
             'app_icon' => $appData['icon'],
             'app_category' => $appData['category'],
+            'detail' => $appData['detail'] ?? null,
             'started_at' => Date::now(),
             'duration' => self::ACTIVITY_DURATION_SECONDS,
             'ended_at' => Date::now()->addSeconds(self::ACTIVITY_DURATION_SECONDS),

@@ -28,6 +28,7 @@ class AppActivityResource extends JsonResource
             'app_name' => $this->app_name,
             'app_icon' => route('app-icon.show', ['appIconName' => $this->app_icon]),
             'app_category' => $this->app_category,
+            'detail' => $this->detail,
             'started_at' => DateHelper::toResourceArray($this->started_at, true),
             'ended_at' => DateHelper::toResourceArray($this->ended_at),
             'duration' => $this->duration,

@@ -23,6 +23,7 @@ class ActivityHistory extends Model
         'app_identifier',
         'app_icon',
         'app_category',
+        'detail',
         'started_at',
         'ended_at',
         'duration',

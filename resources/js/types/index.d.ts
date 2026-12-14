@@ -102,6 +102,7 @@ export interface AppActivityHistory {
     app_identifier: string
     app_icon: string
     app_category?: string
+    detail?: string | null
     started_at: Date
     ended_at?: Date
     duration: number

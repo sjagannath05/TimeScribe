@@ -8,6 +8,7 @@ import {
     AppWindowMac,
     CalendarMinus,
     Eye,
+    FolderTree,
     Globe,
     KeyRound,
     Languages,
@@ -26,6 +27,7 @@ const props = defineProps<{
     holidayRegions?: Enum
     locale: string
     appActivityTracking?: boolean
+    terminalFolderTracking?: boolean
     timezones?: string[]
     timezone: string
     defaultOverview: string
@@ -39,6 +41,7 @@ const form = useForm({
     holidayRegion: props.holidayRegion ?? '',
     locale: props.locale,
     appActivityTracking: props.appActivityTracking ?? false,
+    terminalFolderTracking: props.terminalFolderTracking ?? false,
     timezone: props.timezone,
     default_overview: props.defaultOverview ?? 'week',
     timeline_display: props.timelineDisplay ?? 'detailed'
@@ -62,6 +65,7 @@ watch(
         form.showTimerOnUnlock,
         form.holidayRegion,
         form.appActivityTracking,
+        form.terminalFolderTracking,
         form.timezone,
         form.default_overview,
         form.timeline_display
@@ -266,6 +270,22 @@ watch(holidayCheck, () => {
                 </p>
             </div>
             <Switch class="self-center" v-model="form.appActivityTracking" />
+        </div>
+
+        <div
+            class="flex items-start gap-x-4 py-4"
+            v-if="form.appActivityTracking && $page.props.environment === 'Darwin'"
+        >
+            <FolderTree />
+            <div class="flex-1 space-y-1">
+                <p class="text-sm leading-none font-medium">
+                    {{ $t('app.record terminal folders') }}
+                </p>
+                <p class="text-muted-foreground text-sm">
+                    {{ $t('app.records the name of the folder open in terminal or iterm.') }}
+                </p>
+            </div>
+            <Switch class="self-center" v-model="form.terminalFolderTracking" />
         </div>
 
         <div class="flex items-start gap-x-4 py-4">

@@ -8,6 +8,7 @@ use App\Http\Resources\AppActivityResource;
 use App\Models\ActivityHistory;
 use App\Settings\GeneralSettings;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Date;
 use Inertia\Inertia;
 
@@ -48,6 +49,7 @@ class AppActivityController extends Controller
                 'color' => $first->color,
                 'sum' => $item->sum('duration'),
                 'count' => $item->count(),
+                'details' => $this->detailTotals($item),
                 'items' => AppActivityResource::collection($item),
             ];
         })->sortByDesc('sum')->values();
@@ -77,5 +79,25 @@ class AppActivityController extends Controller
             'historyCategory' => $historyCategory,
             'active' => $settings->appActivityTracking ?? false,
         ]);
+    }
+
+    /**
+     * @param  Collection<int, ActivityHistory>  $activities
+     * @return list<array{name: string|null, sum: int}>
+     */
+    private function detailTotals(Collection $activities): array
+    {
+        if ($activities->whereNotNull('detail')->isEmpty()) {
+            return [];
+        }
+
+        return $activities->groupBy(fn (ActivityHistory $activity): string => $activity->detail ?? '')
+            ->map(fn (Collection $items, int|string $detail): array => [
+                'name' => $detail === '' ? null : (string) $detail,
+                'sum' => (int) $items->sum('duration'),
+            ])
+            ->sortByDesc('sum')
+            ->values()
+            ->all();
     }
 }

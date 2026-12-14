@@ -17,6 +17,7 @@ const props = defineProps<{
         color: string
         sum: number
         count: number
+        details: { name: string | null; sum: number }[]
         items: AppActivityHistory[]
     }[]
     historyCategory: {
@@ -113,9 +114,9 @@ if (window.Native) {
         v-if="props.historyApp.length"
     >
         <div class="flex flex-1 flex-col gap-1.5 overflow-y-auto pb-4 text-sm">
-            <div :key="app.identifier" class="flex items-center gap-1.5" v-for="app in props.historyApp">
+            <div :key="app.identifier" class="flex items-start gap-1.5" v-for="app in props.historyApp">
                 <img :alt="app.name" :src="app.icon" class="size-10" onerror="this.style.opacity = '0'" />
-                <div class="flex flex-1 flex-col gap-1.5">
+                <div class="flex min-h-10 flex-1 flex-col justify-center gap-1.5">
                     <div class="flex justify-between gap-2 leading-none">
                         <span>{{ app.name }}</span>
                         <div class="text-muted-foreground ml-auto tabular-nums" v-if="app.sum >= 60">
@@ -128,6 +129,16 @@ if (window.Native) {
                             :style="`width: ${startAnimation ? (app.sum / props.historyApp[0].sum) * 100 : 0}%`"
                             class="bg-primary h-full w-0 rounded-full transition-[width] duration-1500"
                         />
+                    </div>
+                    <div
+                        :key="detail.name ?? ''"
+                        class="text-muted-foreground flex justify-between gap-2 ps-3 text-xs"
+                        v-for="detail in app.details"
+                    >
+                        <bdi class="truncate">{{ detail.name ?? $t('app.unknown') }}</bdi>
+                        <span class="shrink-0 tabular-nums">
+                            {{ detail.sum >= 60 ? secToFormat(detail.sum) : `> 1 ${$t('app.min')}` }}
+                        </span>
                     </div>
                 </div>
             </div>

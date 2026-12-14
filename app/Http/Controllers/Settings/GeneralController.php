@@ -36,6 +36,7 @@ class GeneralController extends Controller
             'holidayRegions' => HolidayRegionEnum::toArray(),
             'locale' => $settings->locale,
             'appActivityTracking' => $settings->appActivityTracking,
+            'terminalFolderTracking' => $settings->terminalFolderTracking,
             'timezones' => DateTimeZone::listIdentifiers(),
             'timezone' => $settings->timezone,
             'defaultOverview' => $settings->default_overview,
@@ -54,6 +55,7 @@ class GeneralController extends Controller
         $settings->showTimerOnUnlock = $data['showTimerOnUnlock'];
         $settings->holidayRegion = $data['holidayRegion'];
         $settings->appActivityTracking = $data['appActivityTracking'];
+        $settings->terminalFolderTracking = $data['terminalFolderTracking'] ?? $settings->terminalFolderTracking;
         $settings->timezone = $data['timezone'];
         $settings->default_overview = $data['default_overview'] ?? 'week';
         $settings->timeline_display = $data['timeline_display'];
