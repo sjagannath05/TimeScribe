@@ -8,6 +8,13 @@ use Spatie\LaravelSettings\Settings;
 
 class GeneralSettings extends Settings
 {
+    public const array AUTOMATIC_TIMER_APPS = [
+        'com.apple.Terminal' => 'start',
+        'com.googlecode.iterm2' => 'start',
+        'com.microsoft.VSCode' => 'start',
+        'com.google.Chrome' => 'resume',
+    ];
+
     public string $id;
 
     public string $locale;
@@ -37,6 +44,13 @@ class GeneralSettings extends Settings
     public string $default_overview = 'week';
 
     public string $timeline_display = 'detailed';
+
+    public bool $automaticTimer = false;
+
+    public int $automaticTimerIdleMinutes = 15;
+
+    /** @var array<string, string> */
+    public array $automaticTimerApps = self::AUTOMATIC_TIMER_APPS;
 
     public static function group(): string
     {

@@ -16,6 +16,8 @@ class Timestamp extends Model
 {
     use SoftDeletes;
 
+    public const string SOURCE_AUTOMATIC = 'automatic';
+
     #[\Override]
     protected $attributes = [
         'billable' => true,

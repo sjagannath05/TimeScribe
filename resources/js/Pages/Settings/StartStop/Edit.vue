@@ -3,7 +3,7 @@ import { PageHeader } from '@/Components/ui-custom/page-header'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select'
 import { Switch } from '@/Components/ui/switch'
 import { Head, router, useForm } from '@inertiajs/vue3'
-import { AlarmClockCheck, LockKeyhole, TimerReset } from '@lucide/vue'
+import { AlarmClockCheck, LockKeyhole, MousePointerClick, TimerReset } from '@lucide/vue'
 import { useDebounceFn } from '@vueuse/core'
 import moment from 'moment/min/moment-with-locales'
 import { ref, watch } from 'vue'
@@ -13,14 +13,31 @@ const props = defineProps<{
     stopBreakAutomaticActivationTime?: string
     stopWorkTimeReset?: number
     stopBreakTimeReset?: number
+    automaticTimer: boolean
+    automaticTimerIdleMinutes: number
+    automaticTimerApps: Record<string, string>
+    apps: { identifier: string; name: string }[]
 }>()
 
 const form = useForm({
     stopBreakAutomatic: props.stopBreakAutomatic ?? '',
     stopBreakAutomaticActivationTime: props.stopBreakAutomaticActivationTime ?? '',
     stopWorkTimeReset: props.stopWorkTimeReset?.toString() ?? '0',
-    stopBreakTimeReset: props.stopBreakTimeReset?.toString() ?? '0'
+    stopBreakTimeReset: props.stopBreakTimeReset?.toString() ?? '0',
+    automaticTimer: props.automaticTimer,
+    automaticTimerIdleMinutes: props.automaticTimerIdleMinutes.toString(),
+    automaticTimerApps: { ...props.automaticTimerApps }
 })
+
+const setAppMode = (identifier: string, mode: string) => {
+    const apps = { ...form.automaticTimerApps }
+    if (mode === 'off') {
+        delete apps[identifier]
+    } else {
+        apps[identifier] = mode
+    }
+    form.automaticTimerApps = apps
+}
 
 const submit = () => {
     router.flushAll()
@@ -40,7 +57,10 @@ watch(
         form.stopBreakTimeReset,
         form.stopBreakAutomatic,
         form.stopBreakAutomaticActivationTime,
-        form.stopWorkTimeReset
+        form.stopWorkTimeReset,
+        form.automaticTimer,
+        form.automaticTimerIdleMinutes,
+        form.automaticTimerApps
     ],
     debouncedSubmit,
     { deep: true }
@@ -68,7 +88,71 @@ watch(stopTimeResetCheck, () => {
     <Head title="Settings - Start/Stop" />
     <PageHeader :title="$t('app.auto start/break')" />
     <div>
-        <div class="flex items-start gap-x-4 py-4">
+        <div class="mb-4 flex items-start gap-x-4 border-b py-4 pb-8" v-if="$page.props.environment === 'Darwin'">
+            <MousePointerClick />
+            <div class="flex-1 space-y-1">
+                <div class="flex items-center gap-10">
+                    <div class="flex-1 space-y-1">
+                        <p class="text-sm leading-none font-medium">
+                            {{ $t('app.automatic timer') }}
+                        </p>
+                        <p class="text-muted-foreground text-sm">
+                            {{
+                                $t(
+                                    'app.starts a break when you lock the computer or stop using keyboard and mouse, and resumes work when you return.'
+                                )
+                            }}
+                        </p>
+                    </div>
+                    <Switch v-model="form.automaticTimer" />
+                </div>
+                <template v-if="form.automaticTimer">
+                    <div class="mt-4 flex items-center justify-between gap-4">
+                        <p class="text-sm leading-none">{{ $t('app.start break without activity after:') }}</p>
+                        <Select v-model="form.automaticTimerIdleMinutes">
+                            <SelectTrigger class="w-1/2">
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem
+                                    :key="minutes"
+                                    :value="minutes.toString()"
+                                    v-for="minutes in [5, 10, 15, 20, 30, 45, 60]"
+                                >
+                                    {{ minutes }} {{ $t('app.minutes') }}
+                                </SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
+                    <p class="text-muted-foreground pt-4 text-xs italic">
+                        {{ $t('app.choose which apps start your day and which only resume work after a break.') }}
+                    </p>
+                    <div class="max-h-72 space-y-2 overflow-y-auto pt-2">
+                        <div
+                            :key="app.identifier"
+                            class="flex items-center justify-between gap-4"
+                            v-for="app in props.apps"
+                        >
+                            <bdi class="truncate text-sm">{{ app.name }}</bdi>
+                            <Select
+                                :model-value="form.automaticTimerApps[app.identifier] ?? 'off'"
+                                @update:model-value="setAppMode(app.identifier, String($event))"
+                            >
+                                <SelectTrigger class="w-1/2 shrink-0">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="off">{{ $t('app.ignore') }}</SelectItem>
+                                    <SelectItem value="start">{{ $t('app.start and resume') }}</SelectItem>
+                                    <SelectItem value="resume">{{ $t('app.only resume') }}</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </div>
+        <div class="flex items-start gap-x-4 py-4" v-if="!form.automaticTimer">
             <LockKeyhole />
             <div class="flex-1 space-y-1">
                 <div class="flex items-center gap-10">
@@ -102,7 +186,7 @@ watch(stopTimeResetCheck, () => {
                 </Select>
             </div>
         </div>
-        <div class="flex items-start gap-x-4 py-4" v-if="stopBreakAutomatikCheck">
+        <div class="flex items-start gap-x-4 py-4" v-if="stopBreakAutomatikCheck && !form.automaticTimer">
             <AlarmClockCheck />
             <div class="flex-1 space-y-1">
                 <div class="flex items-center gap-10">

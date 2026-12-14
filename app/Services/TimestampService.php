@@ -50,6 +50,7 @@ class TimestampService
                 Timestamp::create([
                     'type' => $timestamp->type,
                     'billable' => $timestamp->billable,
+                    'source' => $timestamp->source === Timestamp::SOURCE_AUTOMATIC ? $timestamp->source : null,
                     'started_at' => today(),
                     'last_ping_at' => now(),
                 ]);
@@ -73,9 +74,32 @@ class TimestampService
         broadcast(new TimerStopped);
     }
 
+    /**
+     * End the running work at the given time and start a break that may resume by itself.
+     */
+    public static function startAutomaticBreak(Carbon $since): void
+    {
+        $work = Timestamp::whereNull('ended_at')->where('type', TimestampTypeEnum::WORK)->latest('started_at')->first();
+        if (! $work) {
+            return;
+        }
+
+        $since = $since->max($work->started_at);
+        $work->update(['ended_at' => $since, 'last_ping_at' => $since]);
+        Timestamp::create([
+            'type' => TimestampTypeEnum::BREAK,
+            'source' => Timestamp::SOURCE_AUTOMATIC,
+            'started_at' => $since,
+            'last_ping_at' => now(),
+        ]);
+        broadcast(new TimerStopped);
+    }
+
     public static function stop(): void
     {
         self::ping();
+        // A break ended by the user must not resume by itself
+        Timestamp::whereNull('ended_at')->where('source', Timestamp::SOURCE_AUTOMATIC)->update(['source' => null]);
         self::makeEndings();
         broadcast(new TimerStopped);
     }
@@ -99,6 +123,7 @@ class TimestampService
                 Timestamp::create([
                     'type' => $timestamp->type,
                     'billable' => $timestamp->billable,
+                    'source' => $timestamp->source === Timestamp::SOURCE_AUTOMATIC ? $timestamp->source : null,
                     'started_at' => today(),
                     'last_ping_at' => now(),
                 ]);
@@ -117,6 +142,13 @@ class TimestampService
         $activeTimestamps = Timestamp::whereNull('ended_at')->get();
 
         foreach ($activeTimestamps as $timestamp) {
+            if ($settings->automaticTimer && $timestamp->type === TimestampTypeEnum::WORK) {
+                if ($timestamp->last_ping_at->diffInMinutes(now()) >= $settings->automaticTimerIdleMinutes) {
+                    self::startAutomaticBreak($timestamp->last_ping_at);
+                }
+
+                continue;
+            }
             if ($workTimeReset && $workTimeReset > 0 && $timestamp->type === TimestampTypeEnum::WORK && $timestamp->last_ping_at->diffInMinutes(now()) >= $workTimeReset) {
                 $timestamp->update(['ended_at' => $timestamp->last_ping_at]);
             }

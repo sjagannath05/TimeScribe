@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Enums\TimestampTypeEnum;
+use App\Jobs\AutomaticTimerTick;
 use App\Jobs\CalculateWeekBalance;
 use App\Jobs\MenubarRefresh;
 use App\Models\Timestamp;
@@ -20,6 +21,10 @@ Schedule::when(fn () => Timestamp::whereNull('ended_at')->exists())->group(funct
     Schedule::job(new MenubarRefresh)->everyFifteenSeconds();
     Schedule::job(new CalculateWeekBalance)->everyMinute();
 });
+
+Schedule::job(new AutomaticTimerTick)
+    ->when(fn (): bool => PHP_OS_FAMILY === 'Darwin' && resolve(GeneralSettings::class)->automaticTimer)
+    ->everyFifteenSeconds();
 
 Schedule::command('app:active-app')
     ->when(function (): bool {

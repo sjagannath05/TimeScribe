@@ -6,6 +6,7 @@ namespace App\Listeners;
 
 use App\Enums\TimestampTypeEnum;
 use App\Jobs\MenubarRefresh;
+use App\Services\AutomaticTimerService;
 use App\Services\LocaleService;
 use App\Services\TimestampService;
 use App\Settings\GeneralSettings;
@@ -22,6 +23,12 @@ class StandbyOrLocked
     {
         new LocaleService;
         $settings = resolve(GeneralSettings::class);
+        if ($settings->automaticTimer) {
+            resolve(AutomaticTimerService::class)->locked();
+
+            return;
+        }
+
         $stopBreakAutomatic = $settings->stopBreakAutomatic;
         if (! $stopBreakAutomatic) {
             return;
